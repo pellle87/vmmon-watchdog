@@ -6,6 +6,9 @@ function smtp_send($cfg, $to, $subject, $text)
     $host = $cfg['host'];
     $port = (int)$cfg['port'];
     $sec = $cfg['security'];
+    if ($sec === 'starttls') {
+        $sec = 'tls';
+    }
     $remote = ($sec === 'ssl' ? 'ssl://' : 'tcp://') . $host . ':' . $port;
     $ctx = stream_context_create(['ssl' => ['verify_peer' => $cfg['verify'], 'verify_peer_name' => $cfg['verify']]]);
     $fp = @stream_socket_client($remote, $errno, $errstr, 10, STREAM_CLIENT_CONNECT, $ctx);
@@ -66,7 +69,7 @@ function smtp_send($cfg, $to, $subject, $text)
         return 'DATA: ' . $e;
     }
     $headers = [
-        'From: ' . $cfg['from'],
+        'From: ' . (($cfg['from_name'] ?? '') !== '' ? '=?UTF-8?B?' . base64_encode($cfg['from_name']) . '?= <' . $cfg['from'] . '>' : $cfg['from']),
         'To: ' . implode(', ', $to),
         'Subject: =?UTF-8?B?' . base64_encode($subject) . '?=',
         'Date: ' . date('r'),

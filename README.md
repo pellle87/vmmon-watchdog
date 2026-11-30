@@ -78,17 +78,19 @@ Without Compose: `docker run -d --name vmmon-watchdog --restart unless-stopped -
 
 Set the variables of one or more channels.
 
-**E-mail:** `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_SECURITY` (`tls` for STARTTLS, `ssl` for implicit TLS, `none`), `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `MAIL_TO` (comma separated), `SMTP_VERIFY_TLS` (1).
+These match the notification settings in VM Monitor. Every channel is switched on by its variables; use as many as you like.
 
-**Webhook:** `WEBHOOK_URL`. Slack, Microsoft Teams and Discord webhooks are recognised by the address and get their own format. Any other address gets JSON with `level`, `title`, `message`, `text` and `time`.
+**E-mail:** `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_SECURITY` (`starttls`, `ssl` or `none`), `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` (sender address), `MAIL_FROM_NAME` (sender name, default `VM Monitor`), `MAIL_TO` (several contacts, comma separated), `SMTP_VERIFY_TLS` (1).
+
+**Telegram:** `TELEGRAM_TOKEN` (bot token from @BotFather), `TELEGRAM_CHAT` (one or more chat IDs, comma separated), optional `TELEGRAM_THREAD` (thread ID).
+
+**Webhook:** `WEBHOOK_URL`, `WEBHOOK_FORMAT` (`auto`, `json`, `slack`, `discord` or `teams`; `auto` recognises the address), optional `WEBHOOK_HEADER_NAME` and `WEBHOOK_HEADER_VALUE` (for example a secret). Generic JSON contains `level`, `title`, `message`, `text` and `time`.
+
+**Signal** (signal-cli-rest-api): `SIGNAL_URL` (API address), `SIGNAL_FROM` (sender number), `SIGNAL_TO` (recipients, comma separated), optional `SIGNAL_HEADER_NAME` and `SIGNAL_HEADER_VALUE`.
+
+**SMS (REST API):** `SMS_TO` (recipients, comma separated, with country code), `SMS_URL`, `SMS_METHOD` (`GET` or `POST`), `SMS_FORMAT` (`form` or `json`, for POST), `SMS_BODY` (body template with `{to}`, `{from}` and `{message}`; in a GET request the same placeholders go in the URL), `SMS_FROM` (sender), `SMS_MAX` (max characters, 300), optional `SMS_USER` and `SMS_PASS` (Basic auth) and `SMS_HEADER_NAME` and `SMS_HEADER_VALUE`. Shortcuts that fill in the URL and body: `SMS_PRESET=46elks` or `SMS_PRESET=twilio` (Twilio: `SMS_USER` is the account SID, `SMS_PASS` the auth token).
 
 **ntfy:** `NTFY_URL` (for example `https://ntfy.sh/my-secret-topic`), optional `NTFY_TOKEN`.
-
-**Telegram:** `TELEGRAM_TOKEN` (from @BotFather) and `TELEGRAM_CHAT` (the chat id).
-
-**SMS:** `SMS_TO` (comma separated, with country code) and a provider:
-- 46elks: `SMS_PROVIDER=46elks`, `SMS_USER`, `SMS_PASS`, `SMS_FROM`
-- Twilio: `SMS_PROVIDER=twilio`, `TWILIO_SID`, `TWILIO_TOKEN`, `SMS_FROM`
 
 ## How it works
 
@@ -100,6 +102,6 @@ Set the variables of one or more channels.
 
 The state (are we alarming, since when) is kept in `/data/state.json`, so a restart does not send the alarm again.
 
-## Tested and not tested
+## License
 
-The state machine, the webhook and the e-mail channel have been tested against simulated servers. The ntfy, Telegram and SMS channels, and the connection to a real VM Monitor, have not been tested yet. Try `--test` first.
+VM Monitor is free and open source software, licensed under the [GNU Affero General Public License v3.0](https://github.com/pellle87/vmmon/blob/main/LICENSE) (AGPL-3.0). You may use, study, modify and share it, including commercially, as long as modified versions (also when offered as a hosted service) are released under the same license with their source code. Copyright (c) 2026 Per Källström.
