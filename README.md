@@ -41,23 +41,38 @@ services:
       VMMON_URL: "https://monitor.example.com"
       VMMON_TOKEN: "vmm_replace_with_an_api_token"
       TZ: "Europe/Stockholm"
-      # Pick one or more alarm channels (see README.md):
+      # Pick one or more alarm channels (all variables are described in README.md):
       # SMTP_HOST: "smtp.example.com"
+      # SMTP_PORT: "587"
+      # SMTP_SECURITY: "starttls"        # starttls, ssl or none
       # SMTP_USER: "user"
       # SMTP_PASS: "password"
       # MAIL_FROM: "watchdog@example.com"
-      # MAIL_TO: "you@example.com"
-      # WEBHOOK_URL: "https://hooks.slack.com/services/..."
-      # NTFY_URL: "https://ntfy.sh/my-secret-topic"
+      # MAIL_FROM_NAME: "VM Monitor"
+      # MAIL_TO: "you@example.com,other@example.com"
       # TELEGRAM_TOKEN: "123456:ABC"
-      # TELEGRAM_CHAT: "123456789"
+      # TELEGRAM_CHAT: "123456789,-100987654321"
+      # TELEGRAM_THREAD: ""
+      # WEBHOOK_URL: "https://hooks.slack.com/services/..."
+      # WEBHOOK_FORMAT: "auto"           # auto, json, slack, discord, teams
+      # WEBHOOK_HEADER_NAME: "X-Token"
+      # WEBHOOK_HEADER_VALUE: "secret"
+      # SIGNAL_URL: "http://signal-api:8080"
+      # SIGNAL_FROM: "+46701234567"
+      # SIGNAL_TO: "+46707654321"
+      # SMS_PRESET: "46elks"             # or twilio, or set SMS_URL/SMS_METHOD/SMS_FORMAT/SMS_BODY yourself
+      # SMS_USER: "api user"
+      # SMS_PASS: "api password"
+      # SMS_FROM: "VMMonitor"
+      # SMS_TO: "+46701234567"
+      # NTFY_URL: "https://ntfy.sh/my-secret-topic"
     volumes:
       - watchdog-data:/data
 volumes:
   watchdog-data:
 ```
 
-Without Compose: `docker run -d --name vmmon-watchdog --restart unless-stopped -e VMMON_URL=https://monitor.example.com -e VMMON_TOKEN=vmm_... -e MAIL_TO=you@example.com -e SMTP_HOST=smtp.example.com -v watchdog-data:/data ghcr.io/pellle87/vmmon-watchdog:latest`
+Without Compose: `docker run -d --name vmmon-watchdog --restart unless-stopped -e VMMON_URL=https://monitor.example.com -e VMMON_TOKEN=vmm_... -e SMTP_HOST=smtp.example.com -e MAIL_TO=you@example.com -v watchdog-data:/data ghcr.io/pellle87/vmmon-watchdog:latest`
 
 ## Settings (environment variables)
 
