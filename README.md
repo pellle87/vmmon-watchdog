@@ -28,6 +28,37 @@ Requires VM Monitor 3.92 or newer (the `health` endpoint of the read API).
 
 Run it where it does not depend on VM Monitor: another site, a cloud VM, a Raspberry Pi. If both are in the same room and the power goes, neither will warn you.
 
+## Example docker-compose.yml
+
+```yaml
+# Watchdog for VM Monitor. Put this on another machine than VM Monitor itself.
+services:
+  vmmon-watchdog:
+    image: ghcr.io/pellle87/vmmon-watchdog:latest
+    container_name: vmmon-watchdog
+    restart: unless-stopped
+    environment:
+      VMMON_URL: "https://monitor.example.com"
+      VMMON_TOKEN: "vmm_replace_with_an_api_token"
+      TZ: "Europe/Stockholm"
+      # Pick one or more alarm channels (see README.md):
+      # SMTP_HOST: "smtp.example.com"
+      # SMTP_USER: "user"
+      # SMTP_PASS: "password"
+      # MAIL_FROM: "watchdog@example.com"
+      # MAIL_TO: "you@example.com"
+      # WEBHOOK_URL: "https://hooks.slack.com/services/..."
+      # NTFY_URL: "https://ntfy.sh/my-secret-topic"
+      # TELEGRAM_TOKEN: "123456:ABC"
+      # TELEGRAM_CHAT: "123456789"
+    volumes:
+      - watchdog-data:/data
+volumes:
+  watchdog-data:
+```
+
+Without Compose: `docker run -d --name vmmon-watchdog --restart unless-stopped -e VMMON_URL=https://monitor.example.com -e VMMON_TOKEN=vmm_... -e MAIL_TO=you@example.com -e SMTP_HOST=smtp.example.com -v watchdog-data:/data ghcr.io/pellle87/vmmon-watchdog:latest`
+
 ## Settings (environment variables)
 
 | Variable | Default | Meaning |
