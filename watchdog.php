@@ -10,7 +10,7 @@ require __DIR__ . '/src/config.php';
 require __DIR__ . '/src/check.php';
 require __DIR__ . '/src/notify.php';
 
-const WD_VERSION = '1.1';
+const WD_VERSION = '1.2';
 
 function log_line($msg)
 {
@@ -116,7 +116,7 @@ if ($mode === '--once') {
     exit($problems ? 1 : 0);
 }
 
-log_line('VM Monitor watchdog ' . WD_VERSION . ' started: checking ' . $cfg['url'] . ' every ' . $cfg['interval'] . ' s, alarm after ' . $cfg['fail_after'] . ' failed checks, channels: ' . (implode(', ', array_keys(notify_channels())) ?: 'none'));
+log_line('VM Monitor watchdog ' . WD_VERSION . ' started: checking ' . $cfg['url'] . ' every ' . $cfg['interval'] . ' s, alarm after ' . $cfg['fail_after'] . ' failed checks, watching: ' . implode(', ', $cfg['checks']) . ', channels: ' . (implode(', ', array_keys(notify_channels())) ?: 'none'));
 $st = load_state($cfg['state_file']);
 while (true) {
     $problems = run_cycle($cfg, $st);

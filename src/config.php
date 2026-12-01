@@ -28,8 +28,26 @@ function watchdog_config()
         'timeout' => max(3, (int)env('CHECK_TIMEOUT', 10)),
         'fail_after' => max(1, (int)env('FAIL_AFTER', 3)),
         'repeat_minutes' => max(0, (int)env('REPEAT_MINUTES', 60)),
+        'checks' => watchdog_checks(),
         'verify_tls' => env_bool('VERIFY_TLS', true),
         'heartbeat_url' => (string)env('HEARTBEAT_URL'),
         'state_file' => (string)env('STATE_FILE', '/data/state.json'),
     ];
+}
+
+// CHECKS: which parts of VM Monitor are watched (default all). Names: database, worker, receiver (= syslog/trap), zabbix, disk.
+// That VM Monitor answers at all (network, web server, token) is always checked.
+function watchdog_checks()
+{
+    $all = ['database', 'worker', 'receiver', 'zabbix_listener', 'disk'];
+    $alias = ['all' => $all, 'database' => ['database'], 'db' => ['database'], 'worker' => ['worker'], 'receiver' => ['receiver'], 'syslog' => ['receiver'], 'trap' => ['receiver'],
+        'zabbix' => ['zabbix_listener'], 'zabbix_listener' => ['zabbix_listener'], 'disk' => ['disk']];
+    $sel = [];
+    foreach (env_list('CHECKS') as $x) {
+        $x = strtolower($x);
+        foreach ($alias[$x] ?? [] as $n) {
+            $sel[$n] = true;
+        }
+    }
+    return $sel ? array_keys($sel) : $all;
 }

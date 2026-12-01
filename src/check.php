@@ -36,7 +36,7 @@ function check_vmmon($cfg)
     ];
     $problems = [];
     foreach ($j['services'] as $name => $s) {
-        if (!empty($s['ok'])) {
+        if (!in_array($name, $cfg['checks'], true) || !empty($s['ok'])) {
             continue;
         }
         $text = $labels[$name] ?? ('Service ' . $name . ' has a problem');

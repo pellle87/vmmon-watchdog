@@ -85,6 +85,7 @@ Without Compose: `docker run -d --name vmmon-watchdog --restart unless-stopped -
 | `CHECK_TIMEOUT` | `10` | Seconds to wait for an answer |
 | `FAIL_AFTER` | `3` | Failed checks in a row before the alarm |
 | `REPEAT_MINUTES` | `60` | Reminder interval while the problem lasts (0 = never) |
+| `CHECKS` | `all` | What to watch, comma separated: `database`, `worker`, `syslog` (or `trap`/`receiver`), `zabbix`, `disk`, or `all`. That VM Monitor answers at all is always checked |
 | `VERIFY_TLS` | `1` | Set to `0` for a self-signed certificate |
 | `HEARTBEAT_URL` | – | Optional: URL that is called after every healthy check (for example a healthchecks.io check, which warns if the watchdog itself stops) |
 | `TZ` | `UTC` | Time zone of the log and the messages |

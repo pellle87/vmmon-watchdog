@@ -8,6 +8,9 @@ services:
       VMMON_URL: "https://monitor.example.com"
       VMMON_TOKEN: "vmm_replace_with_an_api_token"
       TZ: "Europe/Stockholm"
+      # CHECK_INTERVAL: "60"             # seconds between checks (at least 10)
+      # FAIL_AFTER: "3"                  # failed checks in a row before the alarm
+      # CHECKS: "all"                    # all, or a list: worker,syslog,zabbix,database,disk
       # Pick one or more alarm channels (all variables are described in README.md):
       # SMTP_HOST: "smtp.example.com"
       # SMTP_PORT: "587"
