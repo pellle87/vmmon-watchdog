@@ -10,7 +10,9 @@ require __DIR__ . '/src/config.php';
 require __DIR__ . '/src/check.php';
 require __DIR__ . '/src/notify.php';
 
-const WD_VERSION = '1.2';
+const WD_VERSION = '1.3';
+
+const ALIVE_FILE = '/tmp/wd_alive';
 
 function log_line($msg)
 {
@@ -100,6 +102,12 @@ function run_cycle($cfg, &$st)
 $cfg = watchdog_config();
 $mode = $argv[1] ?? '';
 
+// Docker health: the main loop touches this file after every cycle
+if ($mode === '--health') {
+    $age = time() - (int)@filemtime(ALIVE_FILE);
+    exit($age <= max(120, $cfg['interval'] * 3 + $cfg['timeout']) ? 0 : 1);
+}
+
 if ($mode === '--test') {
     $res = send($cfg, 'Test', 'This is a test message from the VM Monitor watchdog ' . WD_VERSION . '.', 'ok');
     exit(count(array_filter($res)) ? 1 : 0);
@@ -118,11 +126,15 @@ if ($mode === '--once') {
 
 log_line('VM Monitor watchdog ' . WD_VERSION . ' started: checking ' . $cfg['url'] . ' every ' . $cfg['interval'] . ' s, alarm after ' . $cfg['fail_after'] . ' failed checks, watching: ' . implode(', ', $cfg['checks']) . ', channels: ' . (implode(', ', array_keys(notify_channels())) ?: 'none'));
 $st = load_state($cfg['state_file']);
+@touch(ALIVE_FILE);
 while (true) {
     $problems = run_cycle($cfg, $st);
     save_state($cfg['state_file'], $st);
     if ($problems) {
-        log_line('Problem (' . $st['fails'] . '): ' . implode(' | ', $problems));
+        log_line('Problem (' . $st['fails'] . '/' . $cfg['fail_after'] . '): ' . implode(' | ', $problems));
+    } else {
+        log_line('Check ok (' . implode(', ', $cfg['checks']) . ')');
     }
+    @touch(ALIVE_FILE);
     sleep($cfg['interval']);
 }

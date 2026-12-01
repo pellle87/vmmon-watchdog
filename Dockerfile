@@ -8,5 +8,5 @@ COPY src /app/src
 USER watchdog
 VOLUME /data
 ENV TZ=UTC
-HEALTHCHECK --interval=5m --timeout=15s CMD php /app/watchdog.php --once >/dev/null 2>&1 || exit 0
+HEALTHCHECK --interval=30s --timeout=10s --start-period=20s CMD php /app/watchdog.php --health
 CMD ["php", "/app/watchdog.php"]

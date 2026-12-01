@@ -5,7 +5,7 @@ require_once __DIR__ . '/http.php';
 
 function check_vmmon($cfg)
 {
-    $url = $cfg['url'] . '/api/v1.php?r=health';
+    $url = $cfg['url'] . '/api/v1.php?r=health&checks=' . rawurlencode(implode(',', $cfg['checks']));
     [$code, $body, $err] = http_request('GET', $url, [
         'timeout' => $cfg['timeout'],
         'verify' => $cfg['verify_tls'],
