@@ -9,7 +9,7 @@ function check_vmmon($cfg)
     [$code, $body, $err] = http_request('GET', $url, [
         'timeout' => $cfg['timeout'],
         'verify' => $cfg['verify_tls'],
-        'headers' => ['Authorization: Bearer ' . $cfg['token'], 'Accept: application/json'],
+        'headers' => ['Authorization: Bearer ' . $cfg['token'], 'Accept: application/json', 'User-Agent: vmmon-watchdog/' . WD_VERSION],
     ]);
     if ($code === 0) {
         return ['unreachable' => 'No answer from ' . $cfg['url'] . ($err !== '' ? ' (' . $err . ')' : '')];

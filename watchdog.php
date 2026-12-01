@@ -10,7 +10,7 @@ require __DIR__ . '/src/config.php';
 require __DIR__ . '/src/check.php';
 require __DIR__ . '/src/notify.php';
 
-const WD_VERSION = '1.0';
+const WD_VERSION = '1.1';
 
 function log_line($msg)
 {
