@@ -10,7 +10,7 @@ require __DIR__ . '/src/config.php';
 require __DIR__ . '/src/check.php';
 require __DIR__ . '/src/notify.php';
 
-const WD_VERSION = '1.3';
+const WD_VERSION = '1.4';
 
 const ALIVE_FILE = '/tmp/wd_alive';
 
@@ -60,6 +60,11 @@ function run_cycle($cfg, &$st)
 {
     $problems = check_vmmon($cfg);
     $now = time();
+
+    // VM Monitor is being updated (maintenance): not a failure, and the failure counter and any alarm stay as they are
+    if (!empty($GLOBALS['WD_MAINTENANCE'])) {
+        return [];
+    }
 
     if (!$problems) {
         if ($st['firing']) {
@@ -132,6 +137,8 @@ while (true) {
     save_state($cfg['state_file'], $st);
     if ($problems) {
         log_line('Problem (' . $st['fails'] . '/' . $cfg['fail_after'] . '): ' . implode(' | ', $problems));
+    } elseif (!empty($GLOBALS['WD_MAINTENANCE'])) {
+        log_line('VM Monitor is under maintenance (being updated) - not counted as a failure');
     } else {
         log_line('Check ok (' . implode(', ', $cfg['checks']) . ')');
     }

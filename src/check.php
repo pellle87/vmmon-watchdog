@@ -17,6 +17,14 @@ function check_vmmon($cfg)
     if ($code === 401 || $code === 403) {
         return ['token' => 'VM Monitor refused the API token (HTTP ' . $code . ')'];
     }
+    $GLOBALS['WD_MAINTENANCE'] = false;
+    if ($code === 503) {
+        $mj = json_decode($body, true);
+        if (is_array($mj) && !empty($mj['maintenance'])) {
+            $GLOBALS['WD_MAINTENANCE'] = true;
+            return [];
+        }
+    }
     if ($code >= 500) {
         return ['http' => 'VM Monitor answered with HTTP ' . $code . ' (the web server or the application is broken)'];
     }
