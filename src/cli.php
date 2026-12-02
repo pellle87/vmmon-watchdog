@@ -181,6 +181,14 @@ function cli_help()
         . "  watchdog config set KEY VALUE     change a setting, used at once\n"
         . "  watchdog config unset KEY         go back to the container's own value\n"
         . "  watchdog check                    one check of VM Monitor (exit code 0 = healthy)\n\n"
+        . "Settings that can be changed with config set:\n"
+        . "  General   VMMON_URL VMMON_TOKEN WATCHDOG_NAME CHECK_INTERVAL CHECK_TIMEOUT FAIL_AFTER REPEAT_MINUTES CHECKS VERIFY_TLS HEARTBEAT_URL\n"
+        . "  email     SMTP_HOST SMTP_PORT SMTP_SECURITY SMTP_USER SMTP_PASS MAIL_FROM MAIL_FROM_NAME MAIL_TO SMTP_VERIFY_TLS\n"
+        . "  telegram  TELEGRAM_TOKEN TELEGRAM_CHAT TELEGRAM_THREAD\n"
+        . "  webhook   WEBHOOK_URL WEBHOOK_FORMAT WEBHOOK_HEADER_NAME WEBHOOK_HEADER_VALUE\n"
+        . "  signal    SIGNAL_URL SIGNAL_FROM SIGNAL_TO SIGNAL_HEADER_NAME SIGNAL_HEADER_VALUE\n"
+        . "  sms       SMS_PRESET SMS_URL SMS_METHOD SMS_FORMAT SMS_BODY SMS_FROM SMS_TO SMS_MAX SMS_USER SMS_PASS SMS_HEADER_NAME SMS_HEADER_VALUE\n"
+        . "  ntfy      NTFY_URL NTFY_TOKEN\n\n"
         . "Example: watchdog config set SMS_TO +46701234567 && watchdog test sms\n";
     return 0;
 }

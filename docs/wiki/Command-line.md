@@ -12,7 +12,7 @@ Version 1.5 and newer. Open a shell with `docker exec -it vmmon-watchdog sh`, or
 | `watchdog config set KEY ""` | Switches a setting off |
 | `watchdog config unset KEY` | Removes the change, so the container's own value is used again |
 | `watchdog check` | One check of VM Monitor. Exit code 0 means healthy |
-| `watchdog help` | The list above |
+| `watchdog help` | Lists all commands and every setting that can be changed |
 
 ## Example
 

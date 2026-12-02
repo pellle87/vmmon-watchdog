@@ -12,7 +12,7 @@ require __DIR__ . '/src/check.php';
 require __DIR__ . '/src/notify.php';
 require __DIR__ . '/src/cli.php';
 
-const WD_VERSION = '1.5';
+const WD_VERSION = '1.5.1';
 
 const ALIVE_FILE = '/tmp/wd_alive';
 

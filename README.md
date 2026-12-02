@@ -122,6 +122,7 @@ Open a shell (`docker exec -it vmmon-watchdog sh`) or prefix each command with `
 | `watchdog config set SMS_TO ""` | Switches a setting off |
 | `watchdog config unset SMS_TO` | Removes the change, so the container's own value is used again |
 | `watchdog check` | One check of VM Monitor (exit code 0 = healthy) |
+| `watchdog help` | Lists all commands and every setting that can be changed |
 
 Changes are saved in `/data/config.env` (in the `watchdog-data` volume, readable only by the watchdog) and win over the environment variables in `docker-compose.yml`, so they survive a restart and an image update. Only the known settings above can be set. The exit code of `watchdog test` is 0 when every tested channel worked, which makes it easy to use in scripts.
 
