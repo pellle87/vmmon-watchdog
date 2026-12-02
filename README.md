@@ -23,8 +23,8 @@ Requires VM Monitor 3.92 or newer (the `health` endpoint of the read API).
    docker compose logs -f
    ```
 
-3. Check the alarm channels: `docker compose exec vmmon-watchdog php watchdog.php --test`
-4. Check the connection once: `docker compose exec vmmon-watchdog php watchdog.php --once`
+3. Check the alarm channels: `docker compose exec vmmon-watchdog watchdog test` (all channels) or `watchdog test sms` (one channel)
+4. Check the connection once: `docker compose exec vmmon-watchdog watchdog check`
 
 Run it where it does not depend on VM Monitor: another site, a cloud VM, a Raspberry Pi. If both are in the same room and the power goes, neither will warn you.
 
@@ -107,6 +107,23 @@ These match the notification settings in VM Monitor. Every channel is switched o
 **SMS (REST API):** `SMS_TO` (recipients, comma separated, with country code), `SMS_URL`, `SMS_METHOD` (`GET` or `POST`), `SMS_FORMAT` (`form` or `json`, for POST), `SMS_BODY` (body template with `{to}`, `{from}` and `{message}`; in a GET request the same placeholders go in the URL), `SMS_FROM` (sender), `SMS_MAX` (max characters, 300), optional `SMS_USER` and `SMS_PASS` (Basic auth) and `SMS_HEADER_NAME` and `SMS_HEADER_VALUE`. Shortcuts that fill in the URL and body: `SMS_PRESET=46elks` or `SMS_PRESET=twilio` (Twilio: `SMS_USER` is the account SID, `SMS_PASS` the auth token).
 
 **ntfy:** `NTFY_URL` (for example `https://ntfy.sh/my-secret-topic`), optional `NTFY_TOKEN`.
+
+## Command line in the container
+
+Open a shell (`docker exec -it vmmon-watchdog sh`) or prefix each command with `docker exec vmmon-watchdog`:
+
+| Command | What it does |
+| --- | --- |
+| `watchdog channels` | Shows which alarm channels are set up and what the others need |
+| `watchdog test` | Sends a test message through every set-up channel |
+| `watchdog test sms` | Tests only one channel (`email`, `webhook`, `ntfy`, `telegram`, `signal`, `sms`); several can be named |
+| `watchdog config` | Shows the settings in use (secrets masked) and where each comes from |
+| `watchdog config set SMS_TO +46701234567` | Changes a setting; it is used at once, without restarting the container |
+| `watchdog config set SMS_TO ""` | Switches a setting off |
+| `watchdog config unset SMS_TO` | Removes the change, so the container's own value is used again |
+| `watchdog check` | One check of VM Monitor (exit code 0 = healthy) |
+
+Changes are saved in `/data/config.env` (in the `watchdog-data` volume, readable only by the watchdog) and win over the environment variables in `docker-compose.yml`, so they survive a restart and an image update. Only the known settings above can be set. The exit code of `watchdog test` is 0 when every tested channel worked, which makes it easy to use in scripts.
 
 ## How it works
 

@@ -5,12 +5,14 @@
 //   php watchdog.php            run forever (the container default)
 //   php watchdog.php --once     one check, prints the result, exit code 0 = healthy
 //   php watchdog.php --test     sends a test message through every configured channel
+//   watchdog help               test one channel, show and change the settings (inside the container)
 
 require __DIR__ . '/src/config.php';
 require __DIR__ . '/src/check.php';
 require __DIR__ . '/src/notify.php';
+require __DIR__ . '/src/cli.php';
 
-const WD_VERSION = '1.4';
+const WD_VERSION = '1.5';
 
 const ALIVE_FILE = '/tmp/wd_alive';
 
@@ -107,6 +109,23 @@ function run_cycle($cfg, &$st)
 $cfg = watchdog_config();
 $mode = $argv[1] ?? '';
 
+// Commands for a shell in the container: "watchdog test sms", "watchdog config set SMS_TO ..."
+switch ($mode) {
+    case 'help':
+    case '--help':
+    case '-h':
+        exit(cli_help());
+    case 'channels':
+        exit(cli_channels());
+    case 'test':
+        exit(cli_test($cfg, array_slice($argv, 2)));
+    case 'config':
+        exit(cli_config(array_slice($argv, 2)));
+    case 'check':
+        $mode = '--once';
+        break;
+}
+
 // Docker health: the main loop touches this file after every cycle
 if ($mode === '--health') {
     $age = time() - (int)@filemtime(ALIVE_FILE);
@@ -114,8 +133,7 @@ if ($mode === '--health') {
 }
 
 if ($mode === '--test') {
-    $res = send($cfg, 'Test', 'This is a test message from the VM Monitor watchdog ' . WD_VERSION . '.', 'ok');
-    exit(count(array_filter($res)) ? 1 : 0);
+    exit(cli_test($cfg, array_slice($argv, 2)));
 }
 
 if ($cfg['url'] === '' || $cfg['token'] === '') {
@@ -133,6 +151,7 @@ log_line('VM Monitor watchdog ' . WD_VERSION . ' started: checking ' . $cfg['url
 $st = load_state($cfg['state_file']);
 @touch(ALIVE_FILE);
 while (true) {
+    $cfg = watchdog_config(); // settings changed with "watchdog config set" apply from the next check
     $problems = run_cycle($cfg, $st);
     save_state($cfg['state_file'], $st);
     if ($problems) {

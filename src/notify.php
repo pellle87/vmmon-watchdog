@@ -174,11 +174,14 @@ function sms_send($sms, $text)
     return $errs ? implode('; ', $errs) : null;
 }
 
-// Sends to every channel. Returns [channel => error text or null].
-function notify_all($title, $msg, $level)
+// Sends to every channel, or only to the channels named in $only. Returns [channel => error text or null].
+function notify_all($title, $msg, $level, $only = null)
 {
     $res = [];
     foreach (notify_channels() as $name => $fn) {
+        if ($only !== null && !in_array($name, $only, true)) {
+            continue;
+        }
         try {
             $res[$name] = $fn($title, $msg, $level);
         } catch (Throwable $e) {

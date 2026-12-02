@@ -1,8 +1,38 @@
 <?php
 // Configuration from environment variables (see README.md).
 
+// Settings changed with "watchdog config set" live in a small file in /data and win over the container's environment.
+// The file is read again whenever it changes, so a new value is used at once, without restarting the container.
+function config_file()
+{
+    $f = getenv('CONFIG_FILE');
+    return ($f === false || $f === '') ? '/data/config.env' : $f;
+}
+
+function config_overrides()
+{
+    static $cache = null, $mtime = -1;
+    $f = config_file();
+    clearstatcache(true, $f);
+    $mt = (int)@filemtime($f);
+    if ($cache === null || $mt !== $mtime) {
+        $cache = [];
+        foreach (preg_split('/\R/', (string)@file_get_contents($f)) as $line) {
+            if (preg_match('/^\s*([A-Z][A-Z0-9_]*)=(.*)$/', $line, $m)) {
+                $cache[$m[1]] = rtrim($m[2], "\r");
+            }
+        }
+        $mtime = $mt;
+    }
+    return $cache;
+}
+
 function env($name, $default = '')
 {
+    $o = config_overrides();
+    if (array_key_exists($name, $o)) {
+        return $o[$name] === '' ? $default : $o[$name];
+    }
     $v = getenv($name);
     return ($v === false || $v === '') ? $default : $v;
 }
